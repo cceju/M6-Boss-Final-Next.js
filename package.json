@@ -39,7 +39,6 @@
     "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
   },
   "description": "Full Contact Night: cartelera de veladas amateur con Next.js 16 (Server Components, ruta dinámica y Route Handlers propios).",
