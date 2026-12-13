@@ -44,7 +44,7 @@ export default async function PaginaVelada({ params }: PageProps<"/veladas/[slug
 
   return (
     <article>
-      <header className="border-b-2 border-lona-950 bg-lona-950 py-12 text-lona-50 dark:border-lona-800">
+      <header className="border-b-2 border-lona-950 bg-lona-950 py-12 text-lona-50 dark:border-lona-800 dark:bg-lona-900">
         <div className="envoltorio flex flex-col gap-4">
           <Link href="/" className="etiqueta text-campana-300 hover:underline">
             ← Todas las veladas

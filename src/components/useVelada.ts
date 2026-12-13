@@ -14,6 +14,8 @@ export function useVelada(slug: string, inicial: DetalleVeladaApi) {
     queryKey: claves.velada(slug),
     queryFn: ({ signal }) => obtenerVelada(slug, signal),
     initialData: inicial,
+    // Sin staleTime, initialData se considera viejo al instante y se pediría otra vez nada más montar.
+    staleTime: 10_000,
     refetchInterval: 20_000,
   });
 }
