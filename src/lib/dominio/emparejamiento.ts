@@ -33,7 +33,7 @@ export type Combate<P extends Pugil = Pugil> = {
 export function compatibles(a: Pugil, b: Pugil): boolean {
   if (a.id === b.id) return false;
   if (a.categoria !== b.categoria) return false;
-  // En décimas de kg: 72.3 - 69.3 da 3.0000000000000036 en coma flotante.
+  // En décimas de kg: 64.4 - 61.4 da 3.000000000000007 en coma flotante.
   if (Math.abs(aDecimas(a.pesoKg) - aDecimas(b.pesoKg)) > DIFERENCIA_MAX_KG * 10) return false;
   return Math.abs(NIVEL_IDS.indexOf(a.nivel) - NIVEL_IDS.indexOf(b.nivel)) <= 1;
 }
