@@ -17,12 +17,13 @@ import type { InscritoPublico } from "@/lib/dominio/modelos";
 import { Campo, claseControl } from "./Campo";
 import { useVelada } from "./useVelada";
 
+/** Campos en el orden en que se ven en pantalla: así se decide a cuál va el foco. */
 const CAMPOS: readonly CampoInscripcion[] = [
   "nombre",
   "apodo",
   "email",
-  "categoria",
   "pesoKg",
+  "categoria",
   "nivel",
   "combates",
   "aceptaReglamento",
@@ -39,6 +40,11 @@ const VACIO: DefaultValues<NuevaInscripcionEntrada> = {
   aceptaReglamento: false,
 };
 
+// Para vaciar de verdad los inputs tras inscribirse: reset() con `undefined` deja
+// el valor anterior en el DOM (lo vimos al probar en el navegador). Un número NaN
+// se pinta como input vacío y un radio con "" queda sin marcar.
+const LIMPIO = { ...VACIO, pesoKg: Number.NaN, combates: Number.NaN, nivel: "" as NuevaInscripcionEntrada["nivel"] };
+
 type Props = { slug: string; inicial: DetalleVeladaApi };
 
 export function FormularioInscripcion({ slug, inicial }: Props) {
@@ -52,6 +58,7 @@ export function FormularioInscripcion({ slug, inicial }: Props) {
     register,
     handleSubmit,
     setError,
+    setFocus,
     reset,
     control,
     formState: { errors },
@@ -59,6 +66,8 @@ export function FormularioInscripcion({ slug, inicial }: Props) {
     resolver: zodResolver(nuevaInscripcionSchema),
     defaultValues: VACIO,
     mode: "onTouched",
+    // El foco al primer error lo ponemos nosotros (onInvalid) para seguir el orden visual.
+    shouldFocusError: false,
   });
 
   const pesoKg = useWatch({ control, name: "pesoKg" });
@@ -68,7 +77,7 @@ export function FormularioInscripcion({ slug, inicial }: Props) {
     mutationFn: (datos: NuevaInscripcion) => crearInscripcion(slug, datos),
     onSuccess: async (nuevo) => {
       setInscrito(nuevo);
-      reset(VACIO);
+      reset(LIMPIO);
       // 1) TanStack Query: refresca las plazas que pinta el cliente.
       // 2) router.refresh(): vuelve a renderizar los Server Components (el cartel)
       //    sin perder el estado del cliente.
@@ -84,10 +93,16 @@ export function FormularioInscripcion({ slug, inicial }: Props) {
     },
   });
 
-  const enviar = handleSubmit((datos) => {
-    setInscrito(null);
-    mutacion.mutate(datos);
-  });
+  const enviar = handleSubmit(
+    (datos) => {
+      setInscrito(null);
+      mutacion.mutate(datos);
+    },
+    (errores) => {
+      const primero = CAMPOS.find((c) => c in errores);
+      if (primero) setFocus(primero);
+    },
+  );
 
   if (velada.estado === "cerrada" || velada.estado === "celebrada") {
     return (
@@ -118,7 +133,7 @@ export function FormularioInscripcion({ slug, inicial }: Props) {
 
       {inscrito && (
         <p role="status" className="rounded-tarjeta border-2 border-hierba-700 bg-hierba-300 p-4 font-semibold text-hierba-900">
-          ¡Dentro! {inscrito.nombre} queda inscrito en {getCategoria(inscrito.categoria).nombre}.
+          ¡Dentro! {inscrito.nombre} ya está en el cartel de {getCategoria(inscrito.categoria).nombre}.
         </p>
       )}
       {errorGeneral && (
