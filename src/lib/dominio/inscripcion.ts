@@ -66,7 +66,10 @@ export const nuevaInscripcionSchema = z
       .int({ error: "Indica un número entero de combates" })
       .min(0, "No puede ser negativo")
       .max(200, "¿Seguro? El máximo admitido es 200"),
-    aceptaReglamento: z.literal(true, { error: "Tienes que aceptar el reglamento" }),
+    // boolean + refine (y no z.literal(true)) para que el valor inicial del checkbox, false, sea un tipo válido.
+    aceptaReglamento: z
+      .boolean({ error: "Tienes que aceptar el reglamento" })
+      .refine((v) => v, { error: "Tienes que aceptar el reglamento" }),
   })
   .superRefine((datos, ctx) => {
     if (!pesoEnCategoria(datos.pesoKg, datos.categoria)) {
